@@ -22,11 +22,11 @@ repository               : "academicpages/academicpages.github.io"
 #               Additional customization can be done by editing /_includes/author-profile.html
 author:
   # Biographic information
-  avatar           : "profile.png"
-  name             : "Your Sidebar Name"
+  avatar           : "zcw.png"
+  name             : "Chengwan Zhang (张承万）"
   pronouns         : # example: "she/her"  
-  bio              : "Short biography for the left-hand sidebar"
-  location         : "Earth"
+  bio              : "I am a startup founder now. My research interests include Inter-domain Routing, Cyberspace Mesurement and Mapping, and Network Measurement."
+  location         : "Hangzhou, China"
   employer         : "Red Brick University"
   uri              : # URL
   email            : "none@example.org" 
