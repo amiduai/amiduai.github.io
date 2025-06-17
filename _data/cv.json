@@ -1,32 +1,32 @@
 {
   "basics": {
-    "name": "Your Sidebar Name",
-    "email": "none@example.org",
+    "name": "Chengwan Zhang (张承万）",
+    "email": "x10000zhang@gmail.com",
     "phone": "",
-    "website": "https://academicpages.github.io",
-    "summary": "Currently employed at Red Brick University. Short biography for the left-hand sidebar",
+    "website": "https://amiduai.github.io",
+    "summary": "I am a startup founder now. My research interests include Inter-domain Routing, Cyberspace Mesurement and Mapping, and Network Measurement.",
     "location": {
-      "address": "",
+      "address": "Hangzhou, China",
       "postalCode": "",
-      "city": "Earth",
-      "countryCode": "US",
+      "city": "Hangzhou",
+      "countryCode": "CN",
       "region": ""
     },
     "profiles": [
       {
         "network": "Google Scholar",
         "username": "",
-        "url": "https://scholar.google.com/citations?user=PS_CX0AAAAAJ"
+        "url": "https://scholar.google.com/citations?user=cbXRS4QAAAAJ&hl=en"
       },
       {
         "network": "ORCID",
         "username": "",
-        "url": "http://orcid.org/yourorcidurl"
+        "url": "https://orcid.org/my-orcid?orcid=0009-0001-7097-2505"
       },
       {
         "network": "GitHub",
-        "username": "academicpages",
-        "url": "https://github.com/academicpages"
+        "username": "amiduai",
+        "url": "https://github.com/amiduai"
       }
     ]
   },
