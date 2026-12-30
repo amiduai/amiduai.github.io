@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+<BaseLayout title="关于" description="关于万凡（amiduai）—— 独立开发者、一人公司实践者。">
+  <section class="section">
+    <div class="wrap" style="max-width:740px;">
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:28px;">
+        <img src={SITE.avatar} alt={SITE.authorName} style="width:76px;height:76px;border-radius:16px;border:1px solid var(--line);object-fit:cover;" />
+        <div>
+          <h1 style="font-size:28px;font-weight:800;line-height:1.25;">{SITE.authorName}</h1>
+          <p style="font-size:14.5px;color:var(--ink-2);margin-top:4px;">{SITE.tagline}</p>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>
+          常驻杭州，目前在实践<strong>一人公司（OPC）+ 多 AI Agent 协同</strong>的工作方式：一边用软件工具和开源插件解决高频痛点，一边把数字创作台、3D 打印与实景解谜搬进真实城市公园。
+        </p>
+
+        <h2>这个博客记录什么</h2>
+        <ul>
+          <li><strong>实战避坑教程</strong>：只写我真机跑通、且官方文档往往没讲透的暗坑和可直接复制的模板。</li>
+          <li><strong>开源工具定版</strong>：拒绝“躺在本地吃灰的半成品”，做出来就脱敏、写文档、打 Release 并开源。</li>
+          <li><strong>年度与阶段复盘</strong>：用真实工作日志与数据诚实记录成功和踩过的坑。</li>
+        </ul>
+
+        <h2>一个小彩蛋：为录屏而生</h2>
+        <p>
+          本站每一篇文章页都内置了<strong>「演说 / 录制模式」</strong>（点左侧按钮或按键盘 <code>P</code> 键，或 URL 末尾加 <code>?present=1</code>）：自动隐藏顶栏、放大字号并保留高亮目录，方便我直接用 Oil Studio 对着博客一镜到底录屏讲解——写完一篇文章，同时就有了图文教程和视频讲稿。
+        </p>
+
+        <h2>找到我</h2>
+        <ul>
+          <li>GitHub：<a href={SITE.github} target="_blank" rel="noopener noreferrer">github.com/amiduai</a></li>
+          <li>订阅更新：<a href="/rss.xml">RSS Feed</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../data/site';
+
+const filters = [
+  { key: 'all', label: '全部' },
+  { key: 'open-source', label: 'MIT 开源工具' },
+  { key: 'product', label: '在线产品' },
+  { key: 'flagship', label: '线下主线' },
+];
+---
+<BaseLayout title="作品与开源" description="2026 年定版发布的开源小工具、独立产品与实景寻宝主线。">
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head" style="margin-bottom:18px;">
+        <h2 style="font-size:30px;">作品与开源</h2>
+        <span style="font-size:13.5px;color:var(--ink-3);">共 {PROJECTS.length} 项定版作品</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chips" id="proj-chips">
+          {filters.map((f, idx) => (
+            <button class={`chip ${idx === 0 ? 'active' : ''}`} data-cat={f.key}>{f.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="proj-grid" id="proj-grid">
+        {PROJECTS.map((p) => (
+          <a href={p.url} target="_blank" rel="noopener noreferrer" class="proj-card" data-cat={p.category}>
+            <div class="proj-top">
+              <h3 class="proj-name">{p.name}</h3>
+              <span class={`proj-badge ${p.category}`}>{p.badge}</span>
+            </div>
+            <p class="proj-desc">{p.tagline}</p>
+            <div class="proj-foot">
+              <div class="tech-list">
+                {p.tech.map((t) => <span class="tech-tag">{t}</span>)}
+              </div>
+              {p.version && <span class="ver-tag">{p.version}</span>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const chips = document.querySelectorAll<HTMLButtonElement>('#proj-chips .chip');
+    const cards = document.querySelectorAll<HTMLAnchorElement>('#proj-grid .proj-card');
+    chips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.cat || 'all';
+        chips.forEach((c) => c.classList.toggle('active', c === btn));
+        cards.forEach((card) => {
+          card.style.display = cat === 'all' || card.dataset.cat === cat ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

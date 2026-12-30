@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, PROJECTS } from '../data/site';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const featuredProjects = PROJECTS.filter((p) => p.highlight);
+
+function fmtDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
+---
+<BaseLayout>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 class="hero-title">万凡手记</h1>
+        <p class="hero-sub">
+          这里是 <strong>{SITE.authorName}</strong> 的个人主页与长期博客。记录一人公司（OPC）与多 AI Agent 协作的真实实战：可复用的避坑教程、开源小工具、产品设计复盘，以及把数字工程搬进真实城市公园的实景寻宝。
+        </p>
+        <div class="hero-actions">
+          <a href="/blog/" class="btn btn-primary">阅读文章</a>
+          <a href="/projects/" class="btn">浏览开源作品</a>
+          <a href={SITE.github} class="btn" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+      <img src={SITE.avatar} alt={SITE.authorName} class="hero-avatar" width="112" height="112" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>最新文章</h2>
+        <a href="/blog/" class="section-link">查看全部 {posts.length} 篇</a>
+      </div>
+      <div class="post-list">
+        {posts.slice(0, 5).map((post) => (
+          <a href={`/blog/${post.id}/`} class="post-row">
+            <div>
+              <div class="post-row-meta">
+                <span class={`cat-pill ${post.data.category === '年度复盘' ? 'review' : ''}`}>
+                  {post.data.category}
+                </span>
+                <time datetime={fmtDate(post.data.pubDate)}>{fmtDate(post.data.pubDate)}</time>
+                <span>{post.data.tags.slice(0, 3).join(' · ')}</span>
+              </div>
+              <h3 class="post-row-title">{post.data.title}</h3>
+              <p class="post-row-desc">{post.data.description}</p>
+            </div>
+            {post.data.cover && (
+              <img src={post.data.cover} alt={post.data.title} class="post-row-thumb" loading="lazy" />
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>代表作品与开源工具</h2>
+        <a href="/projects/" class="section-link">全部 {PROJECTS.length} 项</a>
+      </div>
+      <div class="proj-grid">
+        {featuredProjects.map((p) => (
+          <a href={p.url} target="_blank" rel="noopener noreferrer" class="proj-card">
+            <div class="proj-top">
+              <h3 class="proj-name">{p.name}</h3>
+              <span class={`proj-badge ${p.category}`}>{p.badge}</span>
+            </div>
+            <p class="proj-desc">{p.tagline}</p>
+            <div class="proj-foot">
+              <div class="tech-list">
+                {p.tech.slice(0, 3).map((t) => <span class="tech-tag">{t}</span>)}
+              </div>
+              {p.version && <span class="ver-tag">{p.version}</span>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

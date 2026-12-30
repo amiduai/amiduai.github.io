@@ -1,0 +1,159 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts'))
+    .filter((p) => !p.data.draft)
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[i + 1] ?? null,
+      nextPost: posts[i - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const dateStr = post.data.pubDate.toISOString().slice(0, 10);
+const editUrl = `${SITE.github}/amiduai.github.io/edit/master/src/content/posts/${post.id}.md`;
+---
+<BaseLayout title={post.data.title} description={post.data.description} image={post.data.cover}>
+  <button type="button" class="present-exit" id="present-exit">退出演说模式 (P / Esc)</button>
+
+  <div class="article-shell">
+    <aside class="toc-rail" aria-label="文章目录">
+      <div class="toc-label">目录</div>
+      {tocHeadings.length > 0 ? (
+        <ul class="toc-list" id="toc-list">
+          {tocHeadings.map((h) => (
+            <li>
+              <a href={`#${h.slug}`} class={`depth-${h.depth}`} data-slug={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p style="font-size:12.5px;color:var(--ink-3);">本文无二级标题</p>
+      )}
+
+      <div class="article-tools">
+        <button type="button" class="tool-btn" id="present-toggle" title="隐藏顶栏并放大字号，方便 Oil Studio 录屏讲解">
+          演说 / 录制模式
+        </button>
+        <a href={editUrl} target="_blank" rel="noopener noreferrer" class="tool-btn">
+          在 GitHub 编辑
+        </a>
+      </div>
+    </aside>
+
+    <article>
+      <header class="article-head">
+        <div class="post-row-meta">
+          <span class={`cat-pill ${post.data.category === '年度复盘' ? 'review' : ''}`}>
+            {post.data.category}
+          </span>
+          <time datetime={dateStr}>{dateStr}</time>
+          {post.data.tags.map((t) => <span>#{t}</span>)}
+        </div>
+        <h1 class="article-title">{post.data.title}</h1>
+        <p class="article-lead">{post.data.description}</p>
+        {post.data.cover && (
+          <div class="article-cover">
+            <img src={post.data.cover} alt={post.data.title} />
+          </div>
+        )}
+      </header>
+
+      <div class="prose" id="prose-body">
+        <Content />
+      </div>
+
+      <nav class="article-nav" aria-label="上下篇导航">
+        {prevPost ? (
+          <a href={`/blog/${prevPost.id}/`}>
+            <span>← 上一篇</span>
+            <strong>{prevPost.data.title}</strong>
+          </a>
+        ) : (
+          <div></div>
+        )}
+        {nextPost ? (
+          <a href={`/blog/${nextPost.id}/`} style="text-align:right;">
+            <span>下一篇 →</span>
+            <strong>{nextPost.data.title}</strong>
+          </a>
+        ) : (
+          <div></div>
+        )}
+      </nav>
+    </article>
+  </div>
+
+  <script>
+    // 1. Copy buttons on code blocks
+    document.querySelectorAll('#prose-body pre').forEach((pre) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.textContent = '复制';
+      btn.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.textContent || pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = '已复制';
+          setTimeout(() => (btn.textContent = '复制'), 1600);
+        } catch {
+          btn.textContent = '失败';
+        }
+      });
+      pre.appendChild(btn);
+    });
+
+    // 2. Scroll-spy active TOC highlight (smooth for Oil Studio walkthrough!)
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('#toc-list a'));
+    const headings = tocLinks
+      .map((a) => document.getElementById(a.dataset.slug || ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    function updateActiveToc() {
+      let current = headings[0]?.id || '';
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top <= 120) {
+          current = h.id;
+        }
+      }
+      tocLinks.forEach((a) => {
+        a.classList.toggle('active', a.dataset.slug === current);
+      });
+    }
+    window.addEventListener('scroll', updateActiveToc, { passive: true });
+    updateActiveToc();
+
+    // 3. Presentation / Oil Studio Recording Mode (?present=1 or press P)
+    const setPresent = (on: boolean) => document.body.classList.toggle('present-mode', on);
+    if (new URLSearchParams(window.location.search).get('present') === '1') {
+      setPresent(true);
+    }
+    document.getElementById('present-toggle')?.addEventListener('click', () => {
+      setPresent(!document.body.classList.contains('present-mode'));
+    });
+    document.getElementById('present-exit')?.addEventListener('click', () => setPresent(false));
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key.toLowerCase() === 'p' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        setPresent(!document.body.classList.contains('present-mode'));
+      } else if (e.key === 'Escape') {
+        setPresent(false);
+      }
+    });
+  </script>
+</BaseLayout>

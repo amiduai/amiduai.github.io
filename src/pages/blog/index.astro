@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = ['全部', ...new Set(posts.map((p) => p.data.category))];
+
+function fmtDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
+---
+<BaseLayout title="文章" description="实战教程、工具发布与年度复盘。">
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head" style="margin-bottom:18px;">
+        <h2 style="font-size:30px;">全部文章</h2>
+        <span style="font-size:13.5px;color:var(--ink-3);">共 {posts.length} 篇 · 长期持续更新</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chips" id="cat-chips">
+          {categories.map((cat, idx) => (
+            <button class={`chip ${idx === 0 ? 'active' : ''}`} data-cat={cat}>{cat}</button>
+          ))}
+        </div>
+        <input type="search" id="post-search" class="search-box" placeholder="搜索标题、标签或内容…" aria-label="搜索文章" />
+      </div>
+
+      <div class="post-list" id="post-list">
+        {posts.map((post) => (
+          <a
+            href={`/blog/${post.id}/`}
+            class="post-row"
+            data-cat={post.data.category}
+            data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+          >
+            <div>
+              <div class="post-row-meta">
+                <span class={`cat-pill ${post.data.category === '年度复盘' ? 'review' : ''}`}>
+                  {post.data.category}
+                </span>
+                <time datetime={fmtDate(post.data.pubDate)}>{fmtDate(post.data.pubDate)}</time>
+                <span>{post.data.tags.join(' · ')}</span>
+              </div>
+              <h3 class="post-row-title">{post.data.title}</h3>
+              <p class="post-row-desc">{post.data.description}</p>
+            </div>
+            {post.data.cover && (
+              <img src={post.data.cover} alt={post.data.title} class="post-row-thumb" loading="lazy" />
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const chips = document.querySelectorAll<HTMLButtonElement>('#cat-chips .chip');
+    const search = document.getElementById('post-search') as HTMLInputElement;
+    const rows = document.querySelectorAll<HTMLAnchorElement>('#post-list .post-row');
+    let curCat = '全部';
+
+    function applyFilter() {
+      const q = (search?.value || '').trim().toLowerCase();
+      rows.forEach((row) => {
+        const matchCat = curCat === '全部' || row.dataset.cat === curCat;
+        const matchQ = !q || (row.dataset.search || '').includes(q);
+        row.style.display = matchCat && matchQ ? '' : 'none';
+      });
+    }
+
+    chips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        curCat = btn.dataset.cat || '全部';
+        chips.forEach((c) => c.classList.toggle('active', c === btn));
+        applyFilter();
+      });
+    });
+    search?.addEventListener('input', applyFilter);
+  </script>
+</BaseLayout>
